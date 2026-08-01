@@ -1,0 +1,746 @@
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>元素週期表 背誦測驗</title>
+<style>
+  :root{
+    --bg:#F1F4F3; --surface:#FFFFFF; --surface-2:#E7ECEB;
+    --ink:#17262A; --ink-dim:#51696C; --line:rgba(23,38,42,.13);
+    --accent:#0E8B86; --accent-ink:#FFFFFF; --accent-2:#DA9A32;
+    --good:#2E9E5B; --good-bg:rgba(46,158,91,.13);
+    --bad:#D14545; --bad-bg:rgba(209,69,69,.13);
+    --cat-alkali:#F7D2CE; --cat-alkaline:#F8E1B0; --cat-transition:#D7E6F5;
+    --cat-posttrans:#DCEBD9; --cat-metalloid:#E6DCF2; --cat-nonmetal:#D8F0EA;
+    --cat-halogen:#FBE0EE; --cat-noble:#E3E9F7; --cat-lanthanide:#FDE7CF;
+    --cat-actinide:#F0DCEA; --cat-unknown:#E7E7E7;
+    --shadow: 0 1px 2px rgba(23,38,42,.06), 0 6px 20px rgba(23,38,42,.07);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0E1517; --surface:#172321; --surface-2:#1F2C2A;
+      --ink:#E7F1EE; --ink-dim:#8FACA8; --line:rgba(231,241,238,.14);
+      --accent:#35C2BB; --accent-ink:#06201E; --accent-2:#F0B44E;
+      --good:#55C285; --good-bg:rgba(85,194,133,.16);
+      --bad:#E86A6A; --bad-bg:rgba(232,106,106,.16);
+      --cat-alkali:#5A2E2C; --cat-alkaline:#5A4A26; --cat-transition:#253C55;
+      --cat-posttrans:#2C4530; --cat-metalloid:#3B2F52; --cat-nonmetal:#244B44;
+      --cat-halogen:#542B44; --cat-noble:#2C3454; --cat-lanthanide:#5A3E22;
+      --cat-actinide:#4A2C46; --cat-unknown:#33383A;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.35);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#0E1517; --surface:#172321; --surface-2:#1F2C2A;
+    --ink:#E7F1EE; --ink-dim:#8FACA8; --line:rgba(231,241,238,.14);
+    --accent:#35C2BB; --accent-ink:#06201E; --accent-2:#F0B44E;
+    --good:#55C285; --good-bg:rgba(85,194,133,.16);
+    --bad:#E86A6A; --bad-bg:rgba(232,106,106,.16);
+    --cat-alkali:#5A2E2C; --cat-alkaline:#5A4A26; --cat-transition:#253C55;
+    --cat-posttrans:#2C4530; --cat-metalloid:#3B2F52; --cat-nonmetal:#244B44;
+    --cat-halogen:#542B44; --cat-noble:#2C3454; --cat-lanthanide:#5A3E22;
+    --cat-actinide:#4A2C46; --cat-unknown:#33383A;
+  }
+  :root[data-theme="light"]{
+    --bg:#F1F4F3; --surface:#FFFFFF; --surface-2:#E7ECEB;
+    --ink:#17262A; --ink-dim:#51696C; --line:rgba(23,38,42,.13);
+    --accent:#0E8B86; --accent-ink:#FFFFFF; --accent-2:#DA9A32;
+    --good:#2E9E5B; --good-bg:rgba(46,158,91,.13);
+    --bad:#D14545; --bad-bg:rgba(209,69,69,.13);
+    --cat-alkali:#F7D2CE; --cat-alkaline:#F8E1B0; --cat-transition:#D7E6F5;
+    --cat-posttrans:#DCEBD9; --cat-metalloid:#E6DCF2; --cat-nonmetal:#D8F0EA;
+    --cat-halogen:#FBE0EE; --cat-noble:#E3E9F7; --cat-lanthanide:#FDE7CF;
+    --cat-actinide:#F0DCEA; --cat-unknown:#E7E7E7;
+  }
+
+  *{box-sizing:border-box;}
+  html{font-size:106%;}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Segoe UI","PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;
+    line-height:1.5; -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1180px; margin:0 auto; padding:1.25rem 1.25rem 4rem;}
+
+  header.top{padding:1.4rem 0 1rem; border-bottom:1px solid var(--line); margin-bottom:1.5rem;}
+  header.top h1{
+    font-family:"Avenir Next","Segoe UI Semibold","PingFang TC","Microsoft JhengHei",sans-serif;
+    font-size:clamp(1.6rem,3.4vw,2.3rem); margin:0 0 .3rem; letter-spacing:.01em;
+    text-wrap:balance;
+  }
+  header.top h1 .accent-dot{color:var(--accent);}
+  header.top p{margin:0; color:var(--ink-dim); font-size:clamp(.95rem,1.6vw,1.05rem);}
+
+  /* ---- layout ---- */
+  .setup-grid{display:grid; grid-template-columns:1fr 340px; gap:1.5rem; align-items:start;}
+  @media (max-width:880px){ .setup-grid{grid-template-columns:1fr;} }
+
+  .card{
+    background:var(--surface); border:1px solid var(--line); border-radius:14px;
+    padding:1.25rem; box-shadow:var(--shadow);
+  }
+  .card h2{margin:0 0 .9rem; font-size:1.15rem; font-weight:700;}
+  .card h2 small{display:block; font-weight:400; color:var(--ink-dim); font-size:.82rem; margin-top:.15rem;}
+
+  /* ---- periodic table ---- */
+  .table-scroll{overflow-x:auto; padding-bottom:.5rem;}
+  .ptable{
+    display:grid;
+    grid-template-columns:repeat(18, minmax(46px,1fr));
+    grid-template-rows:repeat(7, minmax(52px,auto)) 18px repeat(2, minmax(52px,auto));
+    gap:4px; min-width:900px;
+  }
+  .tile{
+    border-radius:8px; border:1px solid var(--line); background:var(--surface-2);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    padding:2px 2px; cursor:pointer; position:relative; user-select:none;
+    transition:transform .12s ease, box-shadow .12s ease;
+  }
+  .tile:hover{transform:translateY(-2px); box-shadow:0 4px 10px rgba(0,0,0,.12);}
+  .tile .z{font-family:"Consolas","Cascadia Mono",monospace; font-size:.55rem; color:var(--ink-dim); position:absolute; top:3px; left:5px; font-variant-numeric:tabular-nums;}
+  .tile .sym{font-family:"Avenir Next","Segoe UI Semibold",sans-serif; font-weight:700; font-size:1.05rem; line-height:1.05;}
+  .tile .zh{font-size:.62rem; color:var(--ink-dim); margin-top:1px;}
+  .tile.selected{outline:2.5px solid var(--accent); outline-offset:-2px; box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent);}
+  .tile.selected::after{
+    content:"✓"; position:absolute; top:2px; right:4px; font-size:.6rem; color:var(--accent-ink);
+    background:var(--accent); width:13px; height:13px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+  }
+  .tile.placeholder{cursor:default; border-style:dashed; color:var(--ink-dim); font-size:.6rem; text-align:center; background:transparent;}
+  .tile.placeholder:hover{transform:none; box-shadow:none;}
+  .tile[data-cat="alkali"]{background:var(--cat-alkali);}
+  .tile[data-cat="alkaline"]{background:var(--cat-alkaline);}
+  .tile[data-cat="transition"]{background:var(--cat-transition);}
+  .tile[data-cat="posttrans"]{background:var(--cat-posttrans);}
+  .tile[data-cat="metalloid"]{background:var(--cat-metalloid);}
+  .tile[data-cat="nonmetal"]{background:var(--cat-nonmetal);}
+  .tile[data-cat="halogen"]{background:var(--cat-halogen);}
+  .tile[data-cat="noble"]{background:var(--cat-noble);}
+  .tile[data-cat="lanthanide"]{background:var(--cat-lanthanide);}
+  .tile[data-cat="actinide"]{background:var(--cat-actinide);}
+
+  .legend{display:flex; flex-wrap:wrap; gap:.5rem 1rem; margin-top:.9rem; font-size:.72rem; color:var(--ink-dim);}
+  .legend span{display:inline-flex; align-items:center; gap:.35rem;}
+  .legend i{width:11px; height:11px; border-radius:3px; display:inline-block; border:1px solid var(--line);}
+
+  /* ---- control panel ---- */
+  .control-panel{position:sticky; top:1rem; display:flex; flex-direction:column; gap:1.1rem;}
+  .field-label{font-size:.8rem; font-weight:600; color:var(--ink-dim); text-transform:uppercase; letter-spacing:.05em; margin-bottom:.5rem; display:block;}
+  .quick-picks{display:flex; flex-wrap:wrap; gap:.5rem;}
+  .btn{
+    font-family:inherit; border:1px solid var(--line); background:var(--surface-2); color:var(--ink);
+    border-radius:9px; padding:.55rem .9rem; font-size:.92rem; cursor:pointer; font-weight:600;
+    transition:background .12s, color .12s, border-color .12s;
+  }
+  .btn:hover{border-color:var(--accent);}
+  .btn.small{padding:.4rem .7rem; font-size:.85rem;}
+  .btn:focus-visible, .seg input:focus-visible + label, .opt-btn:focus-visible{outline:2.5px solid var(--accent); outline-offset:2px;}
+
+  .custom-count{display:flex; gap:.5rem;}
+  .custom-count input[type="number"]{
+    width:5.5rem; font-family:inherit; font-size:1rem; padding:.5rem .6rem; border-radius:9px;
+    border:1px solid var(--line); background:var(--surface); color:var(--ink);
+  }
+
+  .seg{display:flex; border:1px solid var(--line); border-radius:9px; overflow:hidden;}
+  .seg input{position:absolute; opacity:0; pointer-events:none;}
+  .seg label{
+    flex:1; text-align:center; padding:.55rem .4rem; font-size:.86rem; font-weight:600; cursor:pointer;
+    color:var(--ink-dim); background:var(--surface-2); border-right:1px solid var(--line);
+  }
+  .seg label:last-child{border-right:none;}
+  .seg input:checked + label{background:var(--accent); color:var(--accent-ink);}
+
+  .selected-chips{display:flex; flex-wrap:wrap; gap:.4rem; max-height:150px; overflow-y:auto; padding:.2rem;}
+  .selected-chips .chip{
+    background:var(--surface-2); border:1px solid var(--line); border-radius:7px; padding:.25rem .5rem;
+    font-size:.78rem; display:flex; align-items:center; gap:.35rem; font-family:"Consolas",monospace;
+  }
+  .selected-chips .chip button{border:none; background:none; color:var(--ink-dim); cursor:pointer; font-size:.85rem; line-height:1; padding:0;}
+  .selected-chips .empty{color:var(--ink-dim); font-size:.85rem; font-style:normal;}
+
+  .count-line{display:flex; justify-content:space-between; align-items:baseline; font-size:.85rem; color:var(--ink-dim);}
+  .count-line b{color:var(--ink); font-size:1.3rem; font-family:"Consolas",monospace;}
+
+  .start-btn{
+    background:var(--accent); color:var(--accent-ink); border:none; border-radius:10px;
+    padding:.9rem 1rem; font-size:1.15rem; font-weight:700; cursor:pointer; width:100%;
+  }
+  .start-btn:disabled{opacity:.4; cursor:not-allowed;}
+
+  /* ---- quiz view ---- */
+  .view{display:none;}
+  .view.active{display:block;}
+  .quiz-card{max-width:640px; margin:2rem auto 0; text-align:center;}
+  .quiz-progress{display:flex; justify-content:space-between; align-items:center; font-family:"Consolas",monospace; color:var(--ink-dim); font-size:1rem; margin-bottom:.6rem; font-variant-numeric:tabular-nums;}
+  .progress-bar{height:6px; background:var(--surface-2); border-radius:99px; overflow:hidden; margin-bottom:2rem;}
+  .progress-bar i{display:block; height:100%; background:var(--accent); transition:width .25s ease;}
+  .prompt-kind{font-size:.85rem; letter-spacing:.08em; text-transform:uppercase; color:var(--accent); font-weight:700; margin-bottom:.6rem;}
+  .prompt-text{font-size:clamp(2.2rem,7vw,3.4rem); font-weight:700; margin:0 0 2rem; text-wrap:balance; font-family:"Avenir Next","Segoe UI Semibold","PingFang TC","Microsoft JhengHei",sans-serif;}
+  .prompt-text .p-sym{display:block; font-size:clamp(3rem,10vw,4.6rem); font-family:"Consolas","Cascadia Mono",monospace; line-height:1.05;}
+  .prompt-text .p-full{display:block; font-size:clamp(1.1rem,3vw,1.4rem); font-weight:500; color:var(--ink-dim); margin-top:.3rem;}
+  .options{display:grid; gap:.8rem;}
+  .opt-btn{
+    font-family:inherit; font-size:clamp(1.15rem,3.4vw,1.5rem); font-weight:600; padding:1.1rem 1rem;
+    border-radius:12px; border:1.5px solid var(--line); background:var(--surface); color:var(--ink); cursor:pointer;
+    text-align:center;
+  }
+  .opt-btn .o-sym{display:block; font-size:clamp(1.6rem,5vw,2.2rem); font-family:"Consolas","Cascadia Mono",monospace; font-weight:700; line-height:1.1;}
+  .opt-btn .o-full{display:block; font-size:.8rem; font-weight:500; color:var(--ink-dim); margin-top:.15rem;}
+  .opt-btn.correct .o-full, .opt-btn.wrong .o-full{color:inherit; opacity:.8;}
+  .opt-btn:hover:not(:disabled){border-color:var(--accent);}
+  .opt-btn.correct{background:var(--good-bg); border-color:var(--good); color:var(--good);}
+  .opt-btn.wrong{background:var(--bad-bg); border-color:var(--bad); color:var(--bad);}
+  .opt-btn:disabled{cursor:default;}
+
+  .fill-row{display:flex; gap:.7rem; flex-wrap:wrap; justify-content:center;}
+  .fill-row input[type="text"]{
+    flex:1 1 260px; font-family:inherit; font-size:clamp(1.2rem,3.6vw,1.6rem); padding:.8rem 1rem;
+    border-radius:12px; border:1.5px solid var(--line); background:var(--surface); color:var(--ink); text-align:center;
+  }
+  .fill-row input[type="text"].correct{border-color:var(--good); background:var(--good-bg); color:var(--good);}
+  .fill-row input[type="text"].wrong{border-color:var(--bad); background:var(--bad-bg); color:var(--bad);}
+  .fill-row button{
+    font-family:inherit; font-size:1.1rem; font-weight:700; padding:.8rem 1.4rem; border-radius:12px;
+    border:none; background:var(--accent); color:var(--accent-ink); cursor:pointer;
+  }
+  .fill-row button:disabled{opacity:.4; cursor:not-allowed;}
+
+  .feedback{margin-top:1.2rem; min-height:2.4rem; font-size:1.15rem; font-weight:700;}
+  .feedback.correct{color:var(--good);}
+  .feedback.wrong{color:var(--bad);}
+  .feedback small{display:block; font-weight:400; color:var(--ink-dim); font-size:.9rem; margin-top:.2rem;}
+
+  .next-btn{
+    margin-top:1.6rem; font-family:inherit; font-size:1.05rem; font-weight:700; padding:.8rem 1.6rem;
+    border-radius:10px; border:none; background:var(--accent); color:var(--accent-ink); cursor:pointer;
+  }
+
+  .back-link{background:none; border:none; color:var(--ink-dim); font-size:.9rem; cursor:pointer; margin-bottom:1rem; padding:0; font-family:inherit;}
+  .back-link:hover{color:var(--accent);}
+
+  /* ---- results ---- */
+  .results-card{max-width:600px; margin:2rem auto 0; text-align:center;}
+  .score-big{font-size:clamp(3rem,10vw,4.5rem); font-weight:800; font-family:"Consolas",monospace; color:var(--accent); margin:.4rem 0;}
+  .score-sub{color:var(--ink-dim); margin-bottom:1.6rem;}
+  .mistake-list{text-align:left; display:flex; flex-direction:column; gap:.6rem; margin:1.2rem 0 1.6rem;}
+  .mistake-item{background:var(--surface-2); border:1px solid var(--line); border-radius:10px; padding:.7rem .9rem; font-size:.95rem;}
+  .mistake-item b{font-size:1.05rem;}
+  .mistake-item .you{color:var(--bad);}
+  .mistake-item .ans{color:var(--good);}
+  .result-actions{display:flex; gap:.8rem; flex-wrap:wrap; justify-content:center;}
+
+  @media (prefers-reduced-motion: reduce){ *{transition:none !important;} }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <h1>⚛ 元素週期表<span class="accent-dot">・</span>背誦測驗</h1>
+    <p>繁體中文版 · 118 個化學元素 · 點選想背的元素，或直接指定今天要背幾個</p>
+  </header>
+
+  <!-- SETUP VIEW -->
+  <section id="view-setup" class="view active">
+    <div class="setup-grid">
+      <div class="card">
+        <h2>週期表<small>點選元素方塊即可加入 / 移除今天的背誦清單</small></h2>
+        <div class="table-scroll">
+          <div class="ptable" id="ptable"></div>
+        </div>
+        <div class="legend">
+          <span><i style="background:var(--cat-alkali)"></i>鹼金屬</span>
+          <span><i style="background:var(--cat-alkaline)"></i>鹼土金屬</span>
+          <span><i style="background:var(--cat-transition)"></i>過渡金屬</span>
+          <span><i style="background:var(--cat-posttrans)"></i>後過渡金屬</span>
+          <span><i style="background:var(--cat-metalloid)"></i>類金屬</span>
+          <span><i style="background:var(--cat-nonmetal)"></i>非金屬</span>
+          <span><i style="background:var(--cat-halogen)"></i>鹵素</span>
+          <span><i style="background:var(--cat-noble)"></i>惰性氣體</span>
+          <span><i style="background:var(--cat-lanthanide)"></i>鑭系</span>
+          <span><i style="background:var(--cat-actinide)"></i>錒系</span>
+        </div>
+      </div>
+
+      <div class="control-panel">
+        <div class="card">
+          <span class="field-label">今天要背幾個？</span>
+          <div class="quick-picks">
+            <button class="btn" data-pick="5">隨機 5 個</button>
+            <button class="btn" data-pick="10">隨機 10 個</button>
+            <button class="btn" data-pick="15">隨機 15 個</button>
+            <button class="btn" data-pick="20">隨機 20 個</button>
+          </div>
+          <div class="custom-count" style="margin-top:.6rem;">
+            <input type="number" id="customCount" min="1" max="118" placeholder="自訂數量">
+            <button class="btn" id="customPickBtn">隨機挑選</button>
+          </div>
+          <button class="btn small" id="clearBtn" style="margin-top:.6rem; width:100%;">清除全部選取</button>
+        </div>
+
+        <div class="card">
+          <span class="field-label">已選擇的元素</span>
+          <div class="count-line" style="margin-bottom:.6rem;">
+            <span>目前共選了</span><b id="selCount">0</b>
+          </div>
+          <div class="selected-chips" id="selChips"><span class="empty">尚未選擇任何元素</span></div>
+        </div>
+
+        <div class="card">
+          <span class="field-label">測驗模式</span>
+          <div class="seg" style="margin-bottom:1rem;">
+            <input type="radio" name="mode" id="mode-easy" value="easy" checked>
+            <label for="mode-easy">簡易版・四選一</label>
+            <input type="radio" name="mode" id="mode-adv" value="advanced">
+            <label for="mode-adv">進階版・手動輸入</label>
+          </div>
+          <span class="field-label">出題方向</span>
+          <div class="seg">
+            <input type="radio" name="dir" id="dir-zh2en" value="zh2en" checked>
+            <label for="dir-zh2en">中→英</label>
+            <input type="radio" name="dir" id="dir-en2zh" value="en2zh">
+            <label for="dir-en2zh">英→中</label>
+            <input type="radio" name="dir" id="dir-mixed" value="mixed">
+            <label for="dir-mixed">混合</label>
+          </div>
+        </div>
+
+        <button class="start-btn" id="startBtn" disabled>開始測驗</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- QUIZ VIEW -->
+  <section id="view-quiz" class="view">
+    <button class="back-link" id="quitBtn">← 返回設定</button>
+    <div class="quiz-card">
+      <div class="quiz-progress">
+        <span id="qIndex">第 1 / 10 題</span>
+        <span id="qScore">答對 0</span>
+      </div>
+      <div class="progress-bar"><i id="qBar" style="width:0%"></i></div>
+      <div class="prompt-kind" id="qKind">請輸入英文名稱</div>
+      <div class="prompt-text" id="qPrompt">氫</div>
+      <div id="qAnswerArea"></div>
+      <div class="feedback" id="qFeedback"></div>
+      <button class="next-btn" id="nextBtn" style="display:none;">下一題 →</button>
+    </div>
+  </section>
+
+  <!-- RESULTS VIEW -->
+  <section id="view-results" class="view">
+    <div class="results-card card">
+      <div class="score-sub">測驗結果</div>
+      <div class="score-big" id="finalScore">0 / 0</div>
+      <div class="score-sub" id="finalPct"></div>
+      <div id="mistakeList" class="mistake-list"></div>
+      <div class="result-actions">
+        <button class="btn" id="retrySameBtn">重新測驗（同批・重新亂序）</button>
+        <button class="btn" id="backSetupBtn">返回設定重新選擇</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  // [z, sym, en, zh, category, gridRow, gridCol]
+  var DATA = [
+    [1,"H","Hydrogen","氫","nonmetal",1,1],
+    [2,"He","Helium","氦","noble",1,18],
+    [3,"Li","Lithium","鋰","alkali",2,1],
+    [4,"Be","Beryllium","鈹","alkaline",2,2],
+    [5,"B","Boron","硼","metalloid",2,13],
+    [6,"C","Carbon","碳","nonmetal",2,14],
+    [7,"N","Nitrogen","氮","nonmetal",2,15],
+    [8,"O","Oxygen","氧","nonmetal",2,16],
+    [9,"F","Fluorine","氟","halogen",2,17],
+    [10,"Ne","Neon","氖","noble",2,18],
+    [11,"Na","Sodium","鈉","alkali",3,1],
+    [12,"Mg","Magnesium","鎂","alkaline",3,2],
+    [13,"Al","Aluminium","鋁","posttrans",3,13],
+    [14,"Si","Silicon","矽","metalloid",3,14],
+    [15,"P","Phosphorus","磷","nonmetal",3,15],
+    [16,"S","Sulfur","硫","nonmetal",3,16],
+    [17,"Cl","Chlorine","氯","halogen",3,17],
+    [18,"Ar","Argon","氬","noble",3,18],
+    [19,"K","Potassium","鉀","alkali",4,1],
+    [20,"Ca","Calcium","鈣","alkaline",4,2],
+    [21,"Sc","Scandium","鈧","transition",4,3],
+    [22,"Ti","Titanium","鈦","transition",4,4],
+    [23,"V","Vanadium","釩","transition",4,5],
+    [24,"Cr","Chromium","鉻","transition",4,6],
+    [25,"Mn","Manganese","錳","transition",4,7],
+    [26,"Fe","Iron","鐵","transition",4,8],
+    [27,"Co","Cobalt","鈷","transition",4,9],
+    [28,"Ni","Nickel","鎳","transition",4,10],
+    [29,"Cu","Copper","銅","transition",4,11],
+    [30,"Zn","Zinc","鋅","transition",4,12],
+    [31,"Ga","Gallium","鎵","posttrans",4,13],
+    [32,"Ge","Germanium","鍺","metalloid",4,14],
+    [33,"As","Arsenic","砷","metalloid",4,15],
+    [34,"Se","Selenium","硒","nonmetal",4,16],
+    [35,"Br","Bromine","溴","halogen",4,17],
+    [36,"Kr","Krypton","氪","noble",4,18],
+    [37,"Rb","Rubidium","銣","alkali",5,1],
+    [38,"Sr","Strontium","鍶","alkaline",5,2],
+    [39,"Y","Yttrium","釔","transition",5,3],
+    [40,"Zr","Zirconium","鋯","transition",5,4],
+    [41,"Nb","Niobium","鈮","transition",5,5],
+    [42,"Mo","Molybdenum","鉬","transition",5,6],
+    [43,"Tc","Technetium","鎝","transition",5,7],
+    [44,"Ru","Ruthenium","釕","transition",5,8],
+    [45,"Rh","Rhodium","銠","transition",5,9],
+    [46,"Pd","Palladium","鈀","transition",5,10],
+    [47,"Ag","Silver","銀","transition",5,11],
+    [48,"Cd","Cadmium","鎘","transition",5,12],
+    [49,"In","Indium","銦","posttrans",5,13],
+    [50,"Sn","Tin","錫","posttrans",5,14],
+    [51,"Sb","Antimony","銻","metalloid",5,15],
+    [52,"Te","Tellurium","碲","metalloid",5,16],
+    [53,"I","Iodine","碘","halogen",5,17],
+    [54,"Xe","Xenon","氙","noble",5,18],
+    [55,"Cs","Caesium","銫","alkali",6,1],
+    [56,"Ba","Barium","鋇","alkaline",6,2],
+    [57,"La","Lanthanum","鑭","lanthanide",9,3],
+    [58,"Ce","Cerium","鈰","lanthanide",9,4],
+    [59,"Pr","Praseodymium","鐠","lanthanide",9,5],
+    [60,"Nd","Neodymium","釹","lanthanide",9,6],
+    [61,"Pm","Promethium","鉕","lanthanide",9,7],
+    [62,"Sm","Samarium","釤","lanthanide",9,8],
+    [63,"Eu","Europium","銪","lanthanide",9,9],
+    [64,"Gd","Gadolinium","釓","lanthanide",9,10],
+    [65,"Tb","Terbium","鋱","lanthanide",9,11],
+    [66,"Dy","Dysprosium","鏑","lanthanide",9,12],
+    [67,"Ho","Holmium","鈥","lanthanide",9,13],
+    [68,"Er","Erbium","鉺","lanthanide",9,14],
+    [69,"Tm","Thulium","銩","lanthanide",9,15],
+    [70,"Yb","Ytterbium","鐿","lanthanide",9,16],
+    [71,"Lu","Lutetium","鎦","lanthanide",9,17],
+    [72,"Hf","Hafnium","鉿","transition",6,4],
+    [73,"Ta","Tantalum","鉭","transition",6,5],
+    [74,"W","Tungsten","鎢","transition",6,6],
+    [75,"Re","Rhenium","錸","transition",6,7],
+    [76,"Os","Osmium","鋨","transition",6,8],
+    [77,"Ir","Iridium","銥","transition",6,9],
+    [78,"Pt","Platinum","鉑","transition",6,10],
+    [79,"Au","Gold","金","transition",6,11],
+    [80,"Hg","Mercury","汞","transition",6,12],
+    [81,"Tl","Thallium","鉈","posttrans",6,13],
+    [82,"Pb","Lead","鉛","posttrans",6,14],
+    [83,"Bi","Bismuth","鉍","posttrans",6,15],
+    [84,"Po","Polonium","釙","posttrans",6,16],
+    [85,"At","Astatine","砈","halogen",6,17],
+    [86,"Rn","Radon","氡","noble",6,18],
+    [87,"Fr","Francium","鍅","alkali",7,1],
+    [88,"Ra","Radium","鐳","alkaline",7,2],
+    [89,"Ac","Actinium","錒","actinide",10,3],
+    [90,"Th","Thorium","釷","actinide",10,4],
+    [91,"Pa","Protactinium","鏷","actinide",10,5],
+    [92,"U","Uranium","鈾","actinide",10,6],
+    [93,"Np","Neptunium","錼","actinide",10,7],
+    [94,"Pu","Plutonium","鈽","actinide",10,8],
+    [95,"Am","Americium","鋂","actinide",10,9],
+    [96,"Cm","Curium","鋦","actinide",10,10],
+    [97,"Bk","Berkelium","鉳","actinide",10,11],
+    [98,"Cf","Californium","鉲","actinide",10,12],
+    [99,"Es","Einsteinium","鑀","actinide",10,13],
+    [100,"Fm","Fermium","鐨","actinide",10,14],
+    [101,"Md","Mendelevium","鍆","actinide",10,15],
+    [102,"No","Nobelium","鍩","actinide",10,16],
+    [103,"Lr","Lawrencium","鐒","actinide",10,17],
+    [104,"Rf","Rutherfordium","鑪","transition",7,4],
+    [105,"Db","Dubnium","𨧀","transition",7,5],
+    [106,"Sg","Seaborgium","𨭎","transition",7,6],
+    [107,"Bh","Bohrium","𨨏","transition",7,7],
+    [108,"Hs","Hassium","𨭆","transition",7,8],
+    [109,"Mt","Meitnerium","䥑","transition",7,9],
+    [110,"Ds","Darmstadtium","鐽","transition",7,10],
+    [111,"Rg","Roentgenium","錀","transition",7,11],
+    [112,"Cn","Copernicium","鎶","transition",7,12],
+    [113,"Nh","Nihonium","鉨","posttrans",7,13],
+    [114,"Fl","Flerovium","鈇","posttrans",7,14],
+    [115,"Mc","Moscovium","鏌","posttrans",7,15],
+    [116,"Lv","Livermorium","鉝","posttrans",7,16],
+    [117,"Ts","Tennessine","鿬","halogen",7,17],
+    [118,"Og","Oganesson","鿫","noble",7,18]
+  ].map(function(d){
+    return {z:d[0], sym:d[1], en:d[2], zh:d[3], cat:d[4], r:d[5], c:d[6]};
+  });
+
+  var byZ = {};
+  DATA.forEach(function(e){ byZ[e.z] = e; });
+
+  var PLACEHOLDERS = [
+    {r:6, c:3, label:"57–71\n鑭系"},
+    {r:7, c:3, label:"89–103\n錒系"}
+  ];
+
+  var ALT_EN = { 13:["aluminum"], 16:["sulphur"], 55:["cesium"] };
+  var ALT_ZH = { 14:["硅"] };
+
+  var selected = new Set();
+
+  // ---------- build periodic table ----------
+  var ptableEl = document.getElementById("ptable");
+  DATA.forEach(function(e){
+    var t = document.createElement("div");
+    t.className = "tile";
+    t.dataset.cat = e.cat;
+    t.dataset.z = e.z;
+    t.style.gridRow = e.r;
+    t.style.gridColumn = e.c;
+    t.innerHTML = '<span class="z">'+e.z+'</span><span class="sym">'+e.sym+'</span><span class="zh">'+e.zh+'</span>';
+    t.addEventListener("click", function(){ toggleSelect(e.z, t); });
+    ptableEl.appendChild(t);
+  });
+  PLACEHOLDERS.forEach(function(p){
+    var t = document.createElement("div");
+    t.className = "tile placeholder";
+    t.style.gridRow = p.r;
+    t.style.gridColumn = p.c;
+    t.textContent = p.label;
+    ptableEl.appendChild(t);
+  });
+
+  function toggleSelect(z, tileEl){
+    if (selected.has(z)) { selected.delete(z); }
+    else { selected.add(z); }
+    if (tileEl) tileEl.classList.toggle("selected", selected.has(z));
+    refreshSelectionUI();
+  }
+
+  function refreshSelectionUI(){
+    document.getElementById("selCount").textContent = selected.size;
+    document.getElementById("startBtn").disabled = selected.size === 0;
+    var wrap = document.getElementById("selChips");
+    if (selected.size === 0){
+      wrap.innerHTML = '<span class="empty">尚未選擇任何元素</span>';
+      return;
+    }
+    var arr = Array.from(selected).sort(function(a,b){return a-b;});
+    wrap.innerHTML = "";
+    arr.forEach(function(z){
+      var e = byZ[z];
+      var chip = document.createElement("span");
+      chip.className = "chip";
+      chip.innerHTML = e.sym + " " + e.zh + ' <button aria-label="移除">✕</button>';
+      chip.querySelector("button").addEventListener("click", function(){
+        var tile = ptableEl.querySelector('.tile[data-z="'+z+'"]');
+        toggleSelect(z, tile);
+      });
+      wrap.appendChild(chip);
+    });
+  }
+
+  function shuffle(arr){
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--){
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+    }
+    return a;
+  }
+
+  function randomPick(n){
+    selected.clear();
+    var pool = shuffle(DATA);
+    var count = Math.min(n, pool.length);
+    for (var i = 0; i < count; i++) selected.add(pool[i].z);
+    ptableEl.querySelectorAll(".tile.selected").forEach(function(t){ t.classList.remove("selected"); });
+    ptableEl.querySelectorAll(".tile").forEach(function(t){
+      var z = Number(t.dataset.z);
+      if (selected.has(z)) t.classList.add("selected");
+    });
+    refreshSelectionUI();
+  }
+
+  document.querySelectorAll("[data-pick]").forEach(function(btn){
+    btn.addEventListener("click", function(){ randomPick(Number(btn.dataset.pick)); });
+  });
+  document.getElementById("customPickBtn").addEventListener("click", function(){
+    var v = Number(document.getElementById("customCount").value);
+    if (!v || v < 1) return;
+    randomPick(Math.min(v, 118));
+  });
+  document.getElementById("clearBtn").addEventListener("click", function(){
+    selected.clear();
+    ptableEl.querySelectorAll(".tile.selected").forEach(function(t){ t.classList.remove("selected"); });
+    refreshSelectionUI();
+  });
+
+  // ---------- view switching ----------
+  function showView(id){
+    document.querySelectorAll(".view").forEach(function(v){ v.classList.remove("active"); });
+    document.getElementById(id).classList.add("active");
+  }
+
+  // ---------- quiz state ----------
+  var quiz = { queue: [], index: 0, score: 0, mistakes: [] };
+
+  function getMode(){ return document.querySelector('input[name="mode"]:checked').value; }
+  function getDirSetting(){ return document.querySelector('input[name="dir"]:checked').value; }
+
+  document.getElementById("startBtn").addEventListener("click", function(){
+    if (selected.size === 0) return;
+    var mode = getMode();
+    var dirSetting = getDirSetting();
+    var elems = shuffle(Array.from(selected).map(function(z){ return byZ[z]; }));
+    quiz.queue = elems.map(function(e){
+      var dir = dirSetting === "mixed" ? (Math.random() < 0.5 ? "zh2en" : "en2zh") : dirSetting;
+      return { e: e, dir: dir };
+    });
+    quiz.index = 0;
+    quiz.score = 0;
+    quiz.mistakes = [];
+    showView("view-quiz");
+    renderQuestion();
+  });
+
+  document.getElementById("quitBtn").addEventListener("click", function(){ showView("view-setup"); });
+
+  function renderQuestion(){
+    var item = quiz.queue[quiz.index];
+    var e = item.e, dir = item.dir;
+    document.getElementById("qIndex").textContent = "第 " + (quiz.index + 1) + " / " + quiz.queue.length + " 題";
+    document.getElementById("qScore").textContent = "答對 " + quiz.score;
+    document.getElementById("qBar").style.width = (quiz.index / quiz.queue.length * 100) + "%";
+    document.getElementById("qFeedback").textContent = "";
+    document.getElementById("qFeedback").className = "feedback";
+    document.getElementById("nextBtn").style.display = "none";
+
+    var isZh2En = dir === "zh2en";
+    document.getElementById("qKind").textContent = isZh2En ? "看中文名稱，輸入正確的英文元素符號" : "看英文名稱，輸入正確中文";
+
+    var promptEl = document.getElementById("qPrompt");
+    var promptDisplay;
+    if (isZh2En){
+      promptEl.textContent = e.zh;
+      promptDisplay = e.zh;
+    } else {
+      promptEl.innerHTML = '<span class="p-sym">' + e.sym + '</span><span class="p-full">' + e.en + '</span>';
+      promptDisplay = e.sym + "（" + e.en + "）";
+    }
+
+    var area = document.getElementById("qAnswerArea");
+    area.innerHTML = "";
+    var mode = getMode();
+
+    if (mode === "easy"){
+      var distractorPool = shuffle(DATA.filter(function(d){ return d.z !== e.z; })).slice(0, 3);
+      var options = shuffle(distractorPool.concat([e]));
+      var box = document.createElement("div");
+      box.className = "options";
+      options.forEach(function(opt){
+        var b = document.createElement("button");
+        b.className = "opt-btn";
+        b.dataset.z = opt.z;
+        if (isZh2En){
+          b.innerHTML = '<span class="o-sym">' + opt.sym + '</span><span class="o-full">' + opt.en + '</span>';
+        } else {
+          b.textContent = opt.zh;
+        }
+        b.addEventListener("click", function(){
+          handleAnswer(opt.z === e.z, isZh2En ? opt.sym : opt.zh, isZh2En ? (e.sym + "（" + e.en + "）") : e.zh, box.querySelectorAll(".opt-btn"), b, e.z, promptDisplay);
+        });
+        box.appendChild(b);
+      });
+      area.appendChild(box);
+    } else {
+      var row = document.createElement("div");
+      row.className = "fill-row";
+      var input = document.createElement("input");
+      input.type = "text";
+      input.id = "fillInput";
+      input.autocomplete = "off";
+      input.placeholder = isZh2En ? "輸入英文元素符號（如 Na）" : "輸入中文元素名稱";
+      var submitBtn = document.createElement("button");
+      submitBtn.textContent = "送出";
+      row.appendChild(input);
+      row.appendChild(submitBtn);
+      area.appendChild(row);
+      input.focus();
+
+      function submit(){
+        var val = input.value.trim();
+        if (!val) return;
+        var correct, correctDisplay;
+        if (isZh2En){
+          var accepted = [e.sym.toLowerCase(), e.en.toLowerCase()].concat((ALT_EN[e.z] || []));
+          correct = accepted.indexOf(val.toLowerCase()) !== -1;
+          correctDisplay = e.sym + "（" + e.en + "）";
+        } else {
+          var acceptedZh = [e.zh].concat((ALT_ZH[e.z] || []));
+          correct = acceptedZh.indexOf(val.replace(/\s+/g,"")) !== -1;
+          correctDisplay = e.zh;
+        }
+        input.disabled = true; submitBtn.disabled = true;
+        input.classList.add(correct ? "correct" : "wrong");
+        handleAnswer(correct, val, correctDisplay, null, null, e.z, promptDisplay);
+      }
+      submitBtn.addEventListener("click", submit);
+      input.addEventListener("keydown", function(ev){ if (ev.key === "Enter") submit(); });
+    }
+  }
+
+  function handleAnswer(isCorrect, userAnswer, correctDisplay, allOptBtns, clickedBtn, correctZ, promptDisplay){
+    if (isCorrect) {
+      quiz.score++;
+    } else {
+      quiz.mistakes.push({
+        prompt: promptDisplay,
+        kind: document.getElementById("qKind").textContent,
+        you: userAnswer,
+        correct: correctDisplay
+      });
+    }
+    var fb = document.getElementById("qFeedback");
+    fb.className = "feedback " + (isCorrect ? "correct" : "wrong");
+    fb.innerHTML = isCorrect ? "✓ 答對了！" : ("✕ 答錯了 <small>正確答案：" + correctDisplay + "</small>");
+    document.getElementById("qScore").textContent = "答對 " + quiz.score;
+
+    if (allOptBtns){
+      allOptBtns.forEach(function(b){
+        b.disabled = true;
+        if (Number(b.dataset.z) === correctZ) b.classList.add("correct");
+        else if (b === clickedBtn) b.classList.add("wrong");
+      });
+    }
+    document.getElementById("nextBtn").style.display = "inline-block";
+    document.getElementById("nextBtn").focus();
+  }
+
+  document.getElementById("nextBtn").addEventListener("click", function(){
+    quiz.index++;
+    if (quiz.index >= quiz.queue.length) { showResults(); }
+    else { renderQuestion(); }
+  });
+
+  function showResults(){
+    document.getElementById("qBar").style.width = "100%";
+    showView("view-results");
+    document.getElementById("finalScore").textContent = quiz.score + " / " + quiz.queue.length;
+    var pct = Math.round(quiz.score / quiz.queue.length * 100);
+    document.getElementById("finalPct").textContent = "正確率 " + pct + "%";
+    var list = document.getElementById("mistakeList");
+    list.innerHTML = "";
+    if (quiz.mistakes.length === 0){
+      list.innerHTML = '<div class="mistake-item">全部答對，太厲害了！🎉</div>';
+    } else {
+      quiz.mistakes.forEach(function(m){
+        var d = document.createElement("div");
+        d.className = "mistake-item";
+        d.innerHTML = "<b>" + m.prompt + "</b>　" + m.kind +
+          "<br>你的答案：<span class='you'>" + (m.you || "（未作答）") + "</span>　" +
+          "正確答案：<span class='ans'>" + m.correct + "</span>";
+        list.appendChild(d);
+      });
+    }
+  }
+
+  document.getElementById("retrySameBtn").addEventListener("click", function(){
+    document.getElementById("startBtn").click();
+  });
+  document.getElementById("backSetupBtn").addEventListener("click", function(){ showView("view-setup"); });
+
+  refreshSelectionUI();
+})();
+</script>
